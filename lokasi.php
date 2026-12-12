@@ -10,6 +10,33 @@ foreach ($skala_rows as $s) {
     $skala_map[$s['kriteria_id']][] = $s;
 }
 
+// Validasi skor berdasarkan skala kriteria yang tersimpan di database.
+function validasi_skor_lokasi($skor, array $kriteria, array $skala_map): ?string {
+    if (!is_array($skor)) {
+        return "Format nilai kriteria tidak valid.";
+    }
+
+    foreach ($kriteria as $k) {
+        $kid = (int)$k['id'];
+        $raw = $skor[$kid] ?? null;
+
+        $val = is_scalar($raw)
+            ? filter_var($raw, FILTER_VALIDATE_INT)
+            : false;
+
+        $allowed = array_map(
+            'intval',
+            array_column($skala_map[$kid] ?? [], 'nilai')
+        );
+
+        if ($val === false || !in_array($val, $allowed, true)) {
+            return "Pilih nilai yang valid untuk kriteria " . $k['nama_kriteria'] . ".";
+        }
+    }
+
+    return null;
+}
+
 $msg = '';
 $err = '';
 
@@ -23,8 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $penginput = trim($_POST['penginput'] ?? $_SESSION['nama_lengkap']);
         $skor_post = $_POST['skor'] ?? [];
 
-        if ($kode === '' || $nama === '' || $area === '') {
-            $err = "Kode, nama lokasi, dan area wajib diisi.";
+        if ($kode === '' || $nama === '' || $area === '' || $penginput === '') {
+        $err = "Kode, nama lokasi, area, dan penginput wajib diisi.";
+        } elseif (($skor_err = validasi_skor_lokasi($skor_post, $kriteria, $skala_map)) !== null) {
+        $err = $skor_err;
         } else {
             try {
                 $pdo->beginTransaction();
@@ -37,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $stmt_n = $pdo->prepare("INSERT INTO penilaian_lokasi (lokasi_id, kriteria_id, nilai) VALUES (:lid, :kid, :val)");
                 foreach ($kriteria as $k) {
-                    $val = max(1, min(3, (int)($skor_post[$k['id']] ?? 2)));
+                    $val = (int)$skor_post[$k['id']];
                     $stmt_n->execute([':lid' => $new_id, ':kid' => $k['id'], ':val' => $val]);
                 }
                 $pdo->commit();
@@ -54,7 +83,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $area = trim($_POST['area'] ?? '');
         $skor_post = $_POST['skor'] ?? [];
 
-        if ($lid > 0 && $nama !== '' && $area !== '') {
+        if ($lid <= 0 || $nama === '' || $area === '') {
+        $err = "Lokasi, nama lokasi, dan area wajib valid.";
+        } elseif (($skor_err = validasi_skor_lokasi($skor_post, $kriteria, $skala_map)) !== null) {
+        $err = $skor_err;
+        } else {
             try {
                 $pdo->beginTransaction();
                 $stmt = $pdo->prepare("UPDATE lokasi SET nama_lokasi = :nama, area = :area WHERE id = :id");
@@ -66,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ON DUPLICATE KEY UPDATE nilai = VALUES(nilai)
                 ");
                 foreach ($kriteria as $k) {
-                    $val = max(1, min(3, (int)($skor_post[$k['id']] ?? 2)));
+                    $val = (int)$skor_post[$k['id']];
                     $stmt_up->execute([':lid' => $lid, ':kid' => $k['id'], ':val' => $val]);
                 }
                 $pdo->commit();
