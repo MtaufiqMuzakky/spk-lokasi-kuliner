@@ -6,6 +6,15 @@ if (is_logged_in()) {
     exit;
 }
 
+// Pastikan akun contoh user reguler tersedia jika belum ada
+try {
+    $cek_u = $pdo->query("SELECT COUNT(*) FROM users WHERE username = 'user'")->fetchColumn();
+    if ((int)$cek_u === 0) {
+        $stmt_ins = $pdo->prepare("INSERT INTO users (username, password_hash, nama_lengkap, role) VALUES ('user', :h, 'Pelaku Usaha Kuliner', 'user')");
+        $stmt_ins->execute([':h' => password_hash('user123', PASSWORD_DEFAULT)]);
+    }
+} catch (Exception $e) {}
+
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
@@ -60,6 +69,48 @@ require_once __DIR__ . '/includes/layout_header.php';
         <div class="text-center mt-3 small">
             Belum punya akun? <a href="register.php" class="fw-semibold text-decoration-none" style="color: var(--accent);">Daftar gratis</a>
         </div>
+
+        <hr class="my-4" style="border-color: var(--border-subtle);">
+
+        <div class="small" style="color: var(--text-muted);">
+            <div class="mb-2 fw-semibold text-center" style="font-size: 0.8rem;">Akun Demo (klik untuk isi otomatis)</div>
+            <div class="row g-2">
+                <div class="col-6">
+                    <button type="button"
+                            class="btn btn-outline-editorial w-100 h-100 text-start p-2 d-flex flex-column justify-content-between"
+                            style="white-space: normal; line-height: 1.35;"
+                            onclick="isiAkun('user','user123')">
+                        <div>
+                            <div class="fw-bold" style="color: var(--text-main); font-size: 0.82rem;">User Reguler</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">Riwayat lokasi</div>
+                        </div>
+                        <div class="mt-2 pt-1 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.74rem;">
+                            <code>user</code> / <code>user123</code>
+                        </div>
+                    </button>
+                </div>
+                <div class="col-6">
+                    <button type="button"
+                            class="btn btn-outline-editorial w-100 h-100 text-start p-2 d-flex flex-column justify-content-between"
+                            style="white-space: normal; line-height: 1.35;"
+                            onclick="isiAkun('admin','admin123')">
+                        <div>
+                            <div class="fw-bold" style="color: var(--text-main); font-size: 0.82rem;">Admin</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">Data 60+ &amp; bobot</div>
+                        </div>
+                        <div class="mt-2 pt-1 border-top" style="border-color: var(--border-subtle) !important; font-size: 0.74rem;">
+                            <code>admin</code> / <code>admin123</code>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+<script>
+function isiAkun(u, p) {
+    document.getElementById('inpUser').value = u;
+    document.getElementById('inpPass').value = p;
+}
+</script>
 <?php require_once __DIR__ . '/includes/layout_footer.php'; ?>
