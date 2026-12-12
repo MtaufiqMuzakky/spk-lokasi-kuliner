@@ -15,8 +15,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $role     = ($_POST['role'] ?? 'user') === 'admin' ? 'admin' : 'user';
         $password = $_POST['password'] ?? '';
 
-        if ($nama === '' || $username === '' || strlen($password) < 4) {
-            $err = "Lengkapi semua kolom dan gunakan kata sandi minimal 4 karakter.";
+        if ($nama === '') {
+        $err = "Nama lengkap wajib diisi.";
+        } elseif ($username === '') {
+        $err = "Username wajib diisi.";
+        } elseif (!is_string($password) || $password === '') {
+        $err = "Kata sandi wajib diisi untuk membuat akun baru.";
+        } elseif (strlen($password) < 4) {
+         $err = "Kata sandi terlalu pendek. Masukkan minimal 4 karakter.";
         } elseif (!preg_match('/^[a-zA-Z0-9_.-]{3,30}$/', $username)) {
             $err = "Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung (3–30 karakter).";
         } else {
@@ -45,10 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $role     = ($_POST['role'] ?? 'user') === 'admin' ? 'admin' : 'user';
         $new_pass = $_POST['password_baru'] ?? '';
 
-        if ($uid <= 0 || $nama === '') {
-            $err = "Nama lengkap wajib diisi.";
-        } elseif ($new_pass !== '' && strlen($new_pass) < 4) {
-            $err = "Kata sandi baru minimal 4 karakter (atau kosongkan jika tidak ingin mengubah).";
+        if ($uid <= 0) {
+        $err = "ID akun tidak valid. Pilih kembali akun yang ingin diedit.";
+        } elseif ($nama === '') {
+        $err = "Nama lengkap wajib diisi.";
+        } elseif (!is_string($new_pass) || ($new_pass !== '' && strlen($new_pass) < 4)) {
+        $err = "Kata sandi baru terlalu pendek atau tidak valid. Gunakan minimal 4 karakter, atau kosongkan untuk mempertahankan sandi lama.";
         } else {
             // Cegah admin menurunkan role akunnya sendiri
             if ($uid === $current_uid) {
@@ -313,7 +321,17 @@ require_once __DIR__ . '/includes/layout_header.php';
 
                 <div class="mb-3">
                     <label class="form-label">Username</label>
-                    <input type="text" name="username" class="form-control form-control-sm" placeholder="Huruf/angka tanpa spasi" required>
+                    <input type="text"
+       name="username"
+       class="form-control form-control-sm"
+       minlength="3"
+       maxlength="30"
+       placeholder="Huruf/angka tanpa spasi"
+       required>
+
+<div class="form-text">
+    3–30 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.
+</div>
                 </div>
 
                 <div class="mb-2">
