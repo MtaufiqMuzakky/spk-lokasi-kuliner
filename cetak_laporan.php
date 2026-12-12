@@ -19,6 +19,7 @@ foreach ($nilai_rows as $nr) {
 $jml_layak = 0;
 $jml_pertimbangkan = 0;
 $jml_hindari = 0;
+
 foreach ($rows as $r) {
     if ($r['label_wp'] === 'Layak') {
         $jml_layak++;
@@ -39,6 +40,7 @@ foreach ($rows as $r) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
             background-color: #FAF7F2;
@@ -46,6 +48,7 @@ foreach ($rows as $r) {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-size: 10.5pt;
         }
+
         .sheet-paper {
             max-width: 920px;
             margin: 0 auto;
@@ -54,80 +57,168 @@ foreach ($rows as $r) {
             border-radius: 14px;
             padding: 2.5rem;
         }
+
         .table th {
             background-color: #F3EDE2 !important;
             color: #1F1A17 !important;
             font-weight: 600;
             font-size: 9pt;
         }
+
         .table td {
             font-size: 9pt;
             vertical-align: middle;
         }
+
+        /* Pengaturan ukuran dan margin halaman cetak */
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+
         @media print {
-            body { background: #FFFFFF !important; padding: 0 !important; }
-            .no-print { display: none !important; }
+            html, body {
+                background: #FFFFFF !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 9pt;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* Menyembunyikan tombol ketika laporan dicetak */
+            .no-print {
+                display: none !important;
+            }
+
             .sheet-paper {
+                width: 100%;
                 max-width: 100%;
                 border: none;
                 border-radius: 0;
                 padding: 0;
             }
+
+            .table {
+                width: 100%;
+            }
+
+            .table th,
+            .table td {
+                font-size: 8pt;
+                padding: 3px 5px;
+                overflow-wrap: anywhere;
+            }
+
+            /* Mengulang header tabel pada setiap halaman */
+            thead {
+                display: table-header-group;
+            }
+
+            /* Mencegah baris tabel dan tanda tangan terpotong */
+            tr,
+            .print-signatures {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            /* Menjaga judul bagian tetap bersama tabel */
+            .print-section-title {
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+
+            .print-signatures {
+                margin-top: 1.5rem !important;
+            }
         }
     </style>
 </head>
+
 <body class="py-4 px-3">
 
 <div class="no-print mx-auto mb-3 d-flex justify-content-between align-items-center p-3 rounded-3"
      style="max-width: 920px; background: #FFFFFF; border: 1px solid #E6DFD3;">
+
     <span class="small" style="color: #6E655F;">
         Klik tombol di samping lalu pilih tujuan <strong>Save as PDF</strong> untuk menyimpan laporan.
     </span>
+
     <div class="d-flex gap-2">
-        <button onclick="window.print()" class="btn btn-sm text-white fw-semibold px-3" style="background-color: #C25934;">
+        <button onclick="window.print()"
+                class="btn btn-sm text-white fw-semibold px-3"
+                style="background-color: #C25934;">
             Cetak / Simpan PDF
         </button>
-        <a href="dashboard.php" class="btn btn-sm btn-outline-secondary">Kembali</a>
+
+        <a href="dashboard.php" class="btn btn-sm btn-outline-secondary">
+            Kembali
+        </a>
     </div>
 </div>
 
 <div class="sheet-paper">
+
     <div class="text-center border-bottom border-2 border-dark pb-3 mb-4">
-        <h5 class="fw-bold mb-1">LAPORAN REKOMENDASI PEMILIHAN LOKASI USAHA KULINER</h5>
-        <div class="fw-semibold mb-1">KAWASAN SEKITAR KAMPUS</div>
+        <h5 class="fw-bold mb-1">
+            LAPORAN REKOMENDASI PEMILIHAN LOKASI USAHA KULINER
+        </h5>
+
+        <div class="fw-semibold mb-1">
+            KAWASAN SEKITAR KAMPUS
+        </div>
+
         <div class="small text-muted">
-            Metode Evaluasi: Weighted Product (WP) &amp; Klasifikasi Machine Learning (MLP Backpropagation)
+            Metode Evaluasi: Weighted Product (WP) &amp;
+            Klasifikasi Machine Learning (MLP Backpropagation)
         </div>
     </div>
 
     <div class="row g-2 mb-4 text-center small">
+
         <div class="col-3">
             <div class="p-2 border rounded">
                 <div class="text-muted">Total Titik Survei</div>
-                <div class="fw-bold fs-6"><?= count($rows) ?> Lokasi</div>
+                <div class="fw-bold fs-6">
+                    <?= count($rows) ?> Lokasi
+                </div>
             </div>
         </div>
+
         <div class="col-3">
             <div class="p-2 border rounded">
                 <div class="text-muted">Layak</div>
-                <div class="fw-bold fs-6"><?= $jml_layak ?> Lokasi</div>
+                <div class="fw-bold fs-6">
+                    <?= $jml_layak ?> Lokasi
+                </div>
             </div>
         </div>
+
         <div class="col-3">
             <div class="p-2 border rounded">
                 <div class="text-muted">Pertimbangkan</div>
-                <div class="fw-bold fs-6"><?= $jml_pertimbangkan ?> Lokasi</div>
+                <div class="fw-bold fs-6">
+                    <?= $jml_pertimbangkan ?> Lokasi
+                </div>
             </div>
         </div>
+
         <div class="col-3">
             <div class="p-2 border rounded">
                 <div class="text-muted">Hindari</div>
-                <div class="fw-bold fs-6"><?= $jml_hindari ?> Lokasi</div>
+                <div class="fw-bold fs-6">
+                    <?= $jml_hindari ?> Lokasi
+                </div>
             </div>
         </div>
+
     </div>
 
-    <p class="fw-bold mb-2">A. Parameter Kriteria dan Bobot Penilaian Aktif</p>
+    <!-- Bagian A: Kriteria dan bobot penilaian -->
+    <p class="fw-bold mb-2 print-section-title">
+        A. Parameter Kriteria dan Bobot Penilaian Aktif
+    </p>
+
     <table class="table table-bordered table-sm mb-4">
         <thead>
             <tr class="text-center">
@@ -138,68 +229,130 @@ foreach ($rows as $r) {
                 <th>Keterangan</th>
             </tr>
         </thead>
+
         <tbody>
             <?php foreach ($kriteria as $k): ?>
                 <tr>
-                    <td class="text-center fw-semibold"><?= e($k['kode']) ?></td>
-                    <td><?= e($k['nama_kriteria']) ?></td>
-                    <td class="text-center"><?= e($k['jenis']) ?></td>
-                    <td class="text-center"><?= (float)$k['bobot'] ?>%</td>
-                    <td><?= e($k['alasan_bobot']) ?></td>
+                    <td class="text-center fw-semibold">
+                        <?= e($k['kode']) ?>
+                    </td>
+
+                    <td>
+                        <?= e($k['nama_kriteria']) ?>
+                    </td>
+
+                    <td class="text-center">
+                        <?= e($k['jenis']) ?>
+                    </td>
+
+                    <td class="text-center">
+                        <?= (float)$k['bobot'] ?>%
+                    </td>
+
+                    <td>
+                        <?= e($k['alasan_bobot']) ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
     </table>
 
-    <p class="fw-bold mb-2">B. Hasil Perangkingan Seluruh Titik Lokasi (<?= count($rows) ?> Lokasi)</p>
+    <!-- Bagian B: Hasil pemeringkatan lokasi -->
+    <p class="fw-bold mb-2 print-section-title">
+        B. Hasil Perangkingan Seluruh Titik Lokasi
+        (<?= count($rows) ?> Lokasi)
+    </p>
+
     <table class="table table-bordered table-sm mb-4">
+
         <thead>
             <tr class="text-center">
                 <th>Rank</th>
                 <th>Kode</th>
                 <th>Nama / Patokan Lokasi</th>
                 <th>Area Wilayah</th>
+
                 <?php foreach ($kriteria as $k): ?>
                     <th><?= e($k['kode']) ?></th>
                 <?php endforeach; ?>
+
                 <th>Vektor S</th>
                 <th>Vektor V</th>
                 <th>Rekomendasi</th>
             </tr>
         </thead>
+
         <tbody>
             <?php foreach ($rows as $r): ?>
                 <tr>
-                    <td class="text-center fw-bold"><?= (int)$r['peringkat'] ?></td>
-                    <td class="text-center"><?= e($r['kode']) ?></td>
-                    <td><?= e($r['nama_lokasi']) ?></td>
-                    <td><?= e($r['area']) ?></td>
+                    <td class="text-center fw-bold">
+                        <?= (int)$r['peringkat'] ?>
+                    </td>
+
+                    <td class="text-center">
+                        <?= e($r['kode']) ?>
+                    </td>
+
+                    <td>
+                        <?= e($r['nama_lokasi']) ?>
+                    </td>
+
+                    <td>
+                        <?= e($r['area']) ?>
+                    </td>
+
                     <?php foreach ($kriteria as $k): ?>
-                        <td class="text-center"><?= $nilai_map[$r['id']][$k['id']] ?? '-' ?></td>
+                        <td class="text-center">
+                            <?= $nilai_map[$r['id']][$k['id']] ?? '-' ?>
+                        </td>
                     <?php endforeach; ?>
-                    <td class="text-end"><?= number_format((float)$r['vektor_s'], 4) ?></td>
-                    <td class="text-end"><?= number_format((float)$r['vektor_v'], 4) ?></td>
-                    <td class="text-center fw-bold"><?= e($r['label_wp']) ?></td>
+
+                    <td class="text-end">
+                        <?= number_format((float)$r['vektor_s'], 4) ?>
+                    </td>
+
+                    <td class="text-end">
+                        <?= number_format((float)$r['vektor_v'], 4) ?>
+                    </td>
+
+                    <td class="text-center fw-bold">
+                        <?= e($r['label_wp']) ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
+
     </table>
 
-    <div class="row mt-5 pt-2 small">
+    <!-- Bagian tanda tangan laporan -->
+    <div class="row mt-5 pt-2 small print-signatures">
+
         <div class="col-6 text-center">
             <div>Mengetahui,</div>
             <div>Narasumber / Pengelola Usaha</div>
+
             <br><br><br>
-            <div class="fw-bold"><u>Fajri</u></div>
+
+            <div class="fw-bold">
+                <u>Fajri</u>
+            </div>
         </div>
+
         <div class="col-6 text-center">
             <div>Malang, <?= date('d F Y') ?></div>
             <div>Ketua Tim Penyusun SPK</div>
+
             <br><br><br>
-            <div class="fw-bold"><u>Muhammad Taufiq Muzakky</u></div>
+
+            <div class="fw-bold">
+                <u>Muhammad Taufiq Muzakky</u>
+            </div>
+
             <div>NIM. 240605110077</div>
         </div>
+
     </div>
+
 </div>
 
 </body>
