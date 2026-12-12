@@ -3,6 +3,21 @@ require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/wp_engine.php';
 require_role(['admin']);
 
+// Memastikan bobot berupa angka antara 0 dan 100
+// dengan maksimal dua angka desimal.
+function bobot_valid($nilai): bool {
+    if (!is_numeric($nilai)) {
+        return false;
+    }
+
+    $bobot = (float)$nilai;
+
+    return is_finite($bobot)
+        && $bobot >= 0
+        && $bobot <= 100
+        && abs($bobot * 100 - round($bobot * 100)) < 0.000001;
+}
+
 $msg = '';
 $err = '';
 
@@ -15,16 +30,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nama_arr  = $_POST['nama_kriteria'] ?? [];
         $aktif_arr = $_POST['aktif'] ?? [];
 
-        $total_aktif = 0.0;
-        foreach ($bobot_arr as $kid => $val) {
-            if (isset($aktif_arr[$kid])) {
-                $total_aktif += (float)$val;
-            }
+$total_aktif = 0;
+
+$ids = array_map(
+    'intval',
+    $pdo->query("SELECT id FROM kriteria")->fetchAll(PDO::FETCH_COLUMN)
+);
+
+if (
+    !is_array($bobot_arr) ||
+    !is_array($jenis_arr) ||
+    !is_array($nama_arr) ||
+    !is_array($aktif_arr) ||
+    count($bobot_arr) !== count($ids)
+) {
+    $err = "Data kriteria tidak lengkap. Muat ulang halaman dan coba lagi.";
+} else {
+    foreach ($ids as $kid) {
+        $val = $bobot_arr[$kid] ?? null;
+
+        if (!bobot_valid($val)) {
+            $err = "Setiap bobot harus berupa angka 0 sampai 100 dengan maksimal dua desimal.";
+            break;
         }
 
-        if (abs($total_aktif - 100.0) > 0.01) {
-            $err = "Gagal menyimpan: Total bobot aktif saat ini " . number_format($total_aktif, 2) . "%. Total bobot harus tepat 100%.";
-        } else {
+        if (
+            !is_string($nama_arr[$kid] ?? null) ||
+            trim($nama_arr[$kid]) === '' ||
+            !in_array($jenis_arr[$kid] ?? null, ['Cost', 'Benefit'], true)
+        ) {
+            $err = "Nama dan atribut setiap kriteria wajib valid.";
+            break;
+        }
+
+        if (isset($aktif_arr[$kid])) {
+            $total_aktif += (int)round((float)$val * 100);
+        }
+    }
+}
+
+if ($err === '' && $total_aktif !== 10000) {
+    $err = "Gagal menyimpan: Total bobot aktif saat ini "
+        . number_format($total_aktif / 100, 2)
+        . "%. Total bobot harus tepat 100%.";
+}
+
+if ($err === '') {
             $pdo->beginTransaction();
             try {
                 $stmt = $pdo->prepare("
@@ -53,15 +104,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $kode  = strtoupper(trim($_POST['kode_baru'] ?? ''));
         $nama  = trim($_POST['nama_baru'] ?? '');
         $jenis = ($_POST['jenis_baru'] === 'Cost') ? 'Cost' : 'Benefit';
-        $bobot = (float)($_POST['bobot_baru'] ?? 0);
+        $bobot_raw = $_POST['bobot_baru'] ?? null;
         $alasan = trim($_POST['alasan_baru'] ?? '');
         $s1 = trim($_POST['skala_1'] ?? 'Rendah');
         $s2 = trim($_POST['skala_2'] ?? 'Sedang');
         $s3 = trim($_POST['skala_3'] ?? 'Tinggi');
 
         if ($kode === '' || $nama === '') {
-            $err = "Kode dan nama kriteria baru wajib diisi.";
+        $err = "Kode dan nama kriteria baru wajib diisi.";
+        } elseif (!bobot_valid($bobot_raw)) {
+         $err = "Bobot awal harus berupa angka 0 sampai 100 dengan maksimal dua desimal.";
         } else {
+         $bobot = (float)$bobot_raw;
             try {
                 $pdo->beginTransaction();
                 $stmt = $pdo->prepare("
@@ -149,7 +203,7 @@ require_once __DIR__ . '/includes/layout_header.php';
                             </td>
                             <td>
                                 <div class="input-group input-group-sm">
-                                    <input type="number" step="0.1" min="0" max="100" name="bobot[<?= (int)$k['id'] ?>]"
+                                    <input type="number" step="0.01" min="0" max="100" name="bobot[<?= (int)$k['id'] ?>]"
                                            class="form-control text-end fw-bold inp-bobot" value="<?= (float)$k['bobot'] ?>"
                                            oninput="hitungTotalBobot()" required>
                                     <span class="input-group-text bg-white">%</span>
@@ -201,7 +255,7 @@ require_once __DIR__ . '/includes/layout_header.php';
                 </div>
                 <div class="mb-2">
                     <label class="form-label">Bobot Awal (%)</label>
-                    <input type="number" step="0.1" name="bobot_baru" class="form-control form-control-sm" value="10" required>
+                    <input type="number" step="0.01" min="0" max="100" name="bobot_baru" class="form-control form-control-sm" value="10" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Catatan</label>
