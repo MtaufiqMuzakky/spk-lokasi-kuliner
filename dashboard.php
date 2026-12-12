@@ -2,6 +2,23 @@
 require_once __DIR__ . '/config/koneksi.php';
 require_role(['admin']);
 
+/*
+ * Dashboard Administrasi SPK Lokasi Kuliner
+ *
+ * Halaman ini menampilkan data hasil survei dan pemeringkatan
+ * menggunakan metode Weighted Product (WP).
+ *
+ * Alur utama:
+ * 1. Mengambil kriteria aktif dari database.
+ * 2. Memproses filter pencarian berdasarkan lokasi dan status.
+ * 3. Mengurutkan data berdasarkan kolom yang dipilih.
+ * 4. Menampilkan nilai kriteria dan hasil pemeringkatan WP.
+ * 5. Menampilkan statistik rekomendasi lokasi.
+ * 6. Membaca metadata evaluasi model Machine Learning.
+ *
+ * Akses halaman dibatasi hanya untuk pengguna dengan role admin.
+ */
+
 $kriteria = $pdo->query("SELECT * FROM kriteria WHERE aktif = 1 ORDER BY id ASC")->fetchAll();
 
 $filter_area  = trim($_GET['area'] ?? '');
