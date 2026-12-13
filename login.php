@@ -61,7 +61,14 @@ require_once __DIR__ . '/includes/layout_header.php';
             </div>
             <div class="mb-4">
                 <label class="form-label">Kata Sandi</label>
-                <input type="password" name="password" id="inpPass" class="form-control" required>
+                <div class="position-relative">
+                    <input type="password" name="password" id="inpPass" class="form-control pe-5" required>
+                    <button type="button" class="btn border-0 position-absolute top-50 end-0 translate-middle-y me-1 px-2"
+                            style="color: var(--text-muted);" onclick="togglePassword('inpPass', 'iconEyeLogin')"
+                            aria-label="Tampilkan atau sembunyikan kata sandi">
+                        <i class="bi bi-eye" id="iconEyeLogin"></i>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="btn btn-terracotta w-100">Masuk</button>
         </form>
@@ -111,6 +118,17 @@ require_once __DIR__ . '/includes/layout_header.php';
 function isiAkun(u, p) {
     document.getElementById('inpUser').value = u;
     document.getElementById('inpPass').value = p;
+}
+function togglePassword(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        inp.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
 }
 </script>
 <?php require_once __DIR__ . '/includes/layout_footer.php'; ?>
