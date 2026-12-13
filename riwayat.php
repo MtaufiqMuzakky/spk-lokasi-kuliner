@@ -2,6 +2,14 @@
 require_once __DIR__ . '/config/koneksi.php';
 require_login();
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'hapus') {
+    $rid = (int)($_POST['id'] ?? 0);
+    $stmt_del = $pdo->prepare("DELETE FROM riwayat_analisis WHERE id = :id AND user_id = :uid");
+    $stmt_del->execute([':id' => $rid, ':uid' => $_SESSION['user_id']]);
+    header("Location: riwayat.php");
+    exit;
+}
+
 $stmt = $pdo->prepare("
     SELECT * FROM riwayat_analisis
     WHERE user_id = :uid
@@ -42,6 +50,7 @@ require_once __DIR__ . '/includes/layout_header.php';
                         <th class="text-end">Skor WP</th>
                         <th class="text-center">Hasil AI</th>
                         <th>Waktu Uji</th>
+                        <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,6 +65,16 @@ require_once __DIR__ . '/includes/layout_header.php';
                             <td class="text-end fw-bold"><?= number_format((float)$r['vektor_s'], 4) ?></td>
                             <td class="text-center"><span class="status-pill <?= $p_cls ?>"><?= e($r['prediksi_ai']) ?></span></td>
                             <td style="color: var(--text-muted);"><?= date('d M Y, H:i', strtotime($r['created_at'])) ?></td>
+                            <td class="text-center text-nowrap">
+                                <a href="cetak_hasil.php?id=<?= (int)$r['id'] ?>" target="_blank" class="btn btn-outline-editorial btn-sm">
+                                    <i class="bi bi-download me-1"></i> PDF
+                                </a>
+                                <form method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat ini?')">
+                                    <input type="hidden" name="aksi" value="hapus">
+                                    <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                                </form>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
