@@ -33,9 +33,34 @@ require_once __DIR__ . '/includes/layout_header.php';
             <a href="index.php" class="btn btn-terracotta btn-sm">Mulai Seleksi Lokasi Pertama</a>
         </div>
     <?php else: ?>
-        <p class="small mb-0" style="color: var(--text-muted);">
-            Terdapat <?= count($riwayat) ?> riwayat evaluasi tersimpan.
-        </p>
+        <div class="table-responsive">
+            <table class="table table-editorial table-hover align-middle small mb-0">
+                <thead>
+                    <tr>
+                        <th>Nama Calon Lokasi</th>
+                        <th class="text-center">Skor (C1–C5)</th>
+                        <th class="text-end">Skor WP</th>
+                        <th class="text-center">Hasil AI</th>
+                        <th>Waktu Uji</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($riwayat as $r): ?>
+                        <?php
+                        $p_cls = $r['prediksi_ai'] === 'Layak' ? 'status-layak' :
+                                ($r['prediksi_ai'] === 'Pertimbangkan' ? 'status-pertimbangkan' : 'status-hindari');
+                        ?>
+                        <tr>
+                            <td class="fw-semibold"><?= e($r['nama_calon']) ?></td>
+                            <td class="text-center"><?= "{$r['c1']}, {$r['c2']}, {$r['c3']}, {$r['c4']}, {$r['c5']}" ?></td>
+                            <td class="text-end fw-bold"><?= number_format((float)$r['vektor_s'], 4) ?></td>
+                            <td class="text-center"><span class="status-pill <?= $p_cls ?>"><?= e($r['prediksi_ai']) ?></span></td>
+                            <td style="color: var(--text-muted);"><?= date('d M Y, H:i', strtotime($r['created_at'])) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     <?php endif; ?>
 </div>
 
