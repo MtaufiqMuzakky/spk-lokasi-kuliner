@@ -24,3 +24,7 @@ Aplikasi berbasis web untuk mengevaluasi dan merekomendasikan kelayakan titik lo
 2. Jalankan **Apache** dan **MySQL** di XAMPP, buat database bernama `db_spk_kuliner`, lalu impor file `database/db_spk_kuliner.sql`.
 3. Pastikan Python 3 terpasang beserta pustaka `scikit-learn`, `joblib`, `pandas`, dan `numpy`.
 4. Buka `http://localhost/spk-kuliner/` melalui browser.
+
+## Status Validasi & Pengujian
+- Perhitungan mesin *Weighted Product* (`wp_engine.php`) telah diverifikasi sesuai perhitungan manual.
+- Pengujian *User Acceptance Testing* (UAT) untuk peran Admin dan User Reguler telah selesai dilaksanakan.
